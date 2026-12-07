@@ -10,7 +10,7 @@ Learn-LLM: a TypeScript learning repo for calling LLMs through the OpenAI-compat
 - When work touches a new LLM/API concept, explain the "why" and the failure mode. Learning it is part of the deliverable.
 - Record project learnings in `docs/`, not in personal memory.
 - Before writing a cause or a fix into any doc, run the command that proves it. A wrong explanation in docs is worse than none: everyone after you trusts it.
-- Never `git push`. I push.
+- Never `git push` on your own. Push only when I explicitly say "push" in chat, after I've reviewed the diff.
 - Ask before anything that uses a real API key or costs money (Gemini, Sarvam, other providers).
 
 ## Done means
