@@ -1,6 +1,7 @@
 import http from "node:http";
+import process from "node:process";
 
-const PORT = 8080;
+const PORT = Number(process.env.MOCK_PORT ?? 9999);
 
 // The fixed reply. Same shape a real OpenAI-compatible provider sends.
 const reply = {

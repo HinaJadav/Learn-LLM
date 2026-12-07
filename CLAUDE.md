@@ -17,6 +17,7 @@ Learn-LLM: a TypeScript learning repo for calling LLMs through the OpenAI-compat
 - Start every fix or explanation with two lines, in this order, each one simple sentence I can grasp at a glance:
   - `PROBLEM: "..."` — what is wrong.
   - `SOLUTION: "..."` — what fixes it.
+- End every step with a command I can run myself to watch it work (`npm run <level>`), plus the real output you got. Prove the failure path too, not only the happy one.
 - Keep replies short. Don't re-list what I can already see, don't restate the diff, don't add caveats or next-step menus I didn't ask for.
 - Ask before anything that uses a real API key or costs money (Gemini, Sarvam, other providers).
 
