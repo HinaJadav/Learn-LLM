@@ -11,7 +11,7 @@ Learn-LLM: a TypeScript learning repo for calling LLMs through the OpenAI-compat
 - Record project learnings in `docs/`, not in personal memory.
 - Before writing a cause or a fix into any doc, run the command that proves it. A wrong explanation in docs is worse than none: everyone after you trusts it.
 - Never `git commit` or `git push` on your own. Edit files, then stop. I drive git in three separate steps, one word each — do only the step I asked for, then wait:
-  - "commit note" → reply with the commit message only, one line, nothing else. No git command, no diff, no explanation.
+  - "commit note" → reply with the commit message only, one line, nothing else. No git command, no diff, no explanation. Also end every finished step with this line unasked, so I can review and say "commit".
   - "commit" → make that commit. Reply with one short line.
   - "push" → push it. Reply with one short line.
 - Start every fix or explanation with two lines, in this order, each one simple sentence I can grasp at a glance:
