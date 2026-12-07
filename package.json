@@ -12,7 +12,8 @@
     "test": "vitest run --passWithNoTests",
     "check": "npm run typecheck && npm run lint && npm run format:check && npm run test",
     "mock": "tsx --env-file-if-exists=.env src/mock/server.ts",
-    "level1": "tsx --env-file-if-exists=.env src/level1/run.ts"
+    "level1": "tsx --env-file-if-exists=.env src/level1/run.ts",
+    "level2": "tsx --env-file-if-exists=.env src/level2/run.ts"
   },
   "repository": {
     "type": "git",
