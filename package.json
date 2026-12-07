@@ -10,7 +10,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "vitest run --passWithNoTests",
-    "check": "npm run typecheck && npm run lint && npm run format:check && npm run test",
+    "start": "npm run typecheck && npm run lint && npm run format:check && npm run test",
     "mock": "tsx src/mock/server.ts"
   },
   "repository": {
@@ -37,9 +37,5 @@
   },
   "directories": {
     "doc": "docs"
-  },
-  "dependencies": {
-    "esbuild": "^0.28.2",
-    "undici-types": "^8.9.0"
   }
 }
