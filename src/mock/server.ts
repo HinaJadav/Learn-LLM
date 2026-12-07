@@ -2,6 +2,7 @@ import http from "node:http";
 import process from "node:process";
 import { buildMockReply } from "./reply.js";
 import { buildMockChunks, wantsStream } from "./stream.js";
+import { buildToolReply } from "./tools.js";
 
 const PORT = Number(process.env.MOCK_PORT ?? 9999);
 
@@ -56,8 +57,11 @@ const server = http.createServer((req, res) => {
         return;
       }
 
+      // A tool reply when the question needs one, otherwise the plain echo.
+      const toolReply = buildToolReply(body);
+
       res.writeHead(200, { "Content-Type": "application/json" });
-      res.end(JSON.stringify(buildMockReply(body)));
+      res.end(JSON.stringify(toolReply ?? buildMockReply(body)));
     });
 
     return;

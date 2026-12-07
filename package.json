@@ -14,7 +14,8 @@
     "mock": "tsx --env-file-if-exists=.env src/mock/server.ts",
     "level1": "tsx --env-file-if-exists=.env src/level1/run.ts",
     "level2": "tsx --env-file-if-exists=.env src/level2/run.ts",
-    "level3": "tsx --env-file-if-exists=.env src/level3/run.ts"
+    "level3": "tsx --env-file-if-exists=.env src/level3/run.ts",
+    "level4": "tsx --env-file-if-exists=.env src/level4/run.ts"
   },
   "repository": {
     "type": "git",

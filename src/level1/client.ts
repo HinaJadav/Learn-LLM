@@ -9,11 +9,14 @@ export type ChatMessage = {
 export function buildRequest(
   config: LlmConfig,
   messages: ChatMessage[],
-  options: { stream?: boolean } = {},
+  options: { stream?: boolean; tools?: unknown[] } = {},
 ) {
-  const payload = options.stream
-    ? { model: config.model, messages, stream: true }
-    : { model: config.model, messages };
+  const payload = {
+    model: config.model,
+    messages,
+    ...(options.stream ? { stream: true } : {}),
+    ...(options.tools ? { tools: options.tools } : {}),
+  };
 
   return {
     url: `${config.baseUrl}/chat/completions`,
@@ -33,8 +36,9 @@ export async function sendChat(
   config: LlmConfig,
   messages: ChatMessage[],
   fetchFn: typeof fetch = fetch,
+  options: { tools?: unknown[] } = {},
 ): Promise<unknown> {
-  const { url, init } = buildRequest(config, messages);
+  const { url, init } = buildRequest(config, messages, options);
   const response = await fetchFn(url, init);
 
   // Read as text first: an error body is often HTML, not JSON.
