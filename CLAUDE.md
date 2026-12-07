@@ -14,6 +14,9 @@ Learn-LLM: a TypeScript learning repo for calling LLMs through the OpenAI-compat
   - "commit note" → reply with the commit message only, one line, nothing else. No git command, no diff, no explanation.
   - "commit" → make that commit. Reply with one short line.
   - "push" → push it. Reply with one short line.
+- Start every fix or explanation with two lines, in this order, each one simple sentence I can grasp at a glance:
+  - `PROBLEM: "..."` — what is wrong.
+  - `SOLUTION: "..."` — what fixes it.
 - Keep replies short. Don't re-list what I can already see, don't restate the diff, don't add caveats or next-step menus I didn't ask for.
 - Ask before anything that uses a real API key or costs money (Gemini, Sarvam, other providers).
 
