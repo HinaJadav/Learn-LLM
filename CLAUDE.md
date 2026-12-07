@@ -10,7 +10,11 @@ Learn-LLM: a TypeScript learning repo for calling LLMs through the OpenAI-compat
 - When work touches a new LLM/API concept, explain the "why" and the failure mode. Learning it is part of the deliverable.
 - Record project learnings in `docs/`, not in personal memory.
 - Before writing a cause or a fix into any doc, run the command that proves it. A wrong explanation in docs is worse than none: everyone after you trusts it.
-- Never `git push` on your own. Push only when I explicitly say "push" in chat, after I've reviewed the diff.
+- Never `git commit` or `git push` on your own. Edit files, then stop. I drive git in three separate steps, one word each — do only the step I asked for, then wait:
+  - "commit note" → reply with the commit message only, one line, nothing else. No git command, no diff, no explanation.
+  - "commit" → make that commit. Reply with one short line.
+  - "push" → push it. Reply with one short line.
+- Keep replies short. Don't re-list what I can already see, don't restate the diff, don't add caveats or next-step menus I didn't ask for.
 - Ask before anything that uses a real API key or costs money (Gemini, Sarvam, other providers).
 
 ## Done means
