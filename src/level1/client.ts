@@ -6,7 +6,15 @@ export type ChatMessage = {
 };
 
 /** Builds the URL and fetch options. Pure, so a test can check the shape. */
-export function buildRequest(config: LlmConfig, messages: ChatMessage[]) {
+export function buildRequest(
+  config: LlmConfig,
+  messages: ChatMessage[],
+  options: { stream?: boolean } = {},
+) {
+  const payload = options.stream
+    ? { model: config.model, messages, stream: true }
+    : { model: config.model, messages };
+
   return {
     url: `${config.baseUrl}/chat/completions`,
     init: {
@@ -15,7 +23,7 @@ export function buildRequest(config: LlmConfig, messages: ChatMessage[]) {
         "Content-Type": "application/json",
         Authorization: `Bearer ${config.apiKey}`,
       },
-      body: JSON.stringify({ model: config.model, messages }),
+      body: JSON.stringify(payload),
     },
   };
 }
