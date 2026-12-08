@@ -51,12 +51,13 @@ Learn-LLM: a TypeScript learning repo for calling LLMs through the OpenAI-compat
 
 ## Routing table
 
-| When looking for                                | Look into                                                                                                 |
-| ----------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| The ClinicDesk voice pipeline this feeds into   | `HinaJadav/EchoBot`: `docs/lessons/lesson-04-stt-llm-tts.md`, `projects/lesson4-stt-llm-tts/providers.ts` |
-| Why OpenAI-compatible first, and the LLM layers | `HinaJadav/EchoBot`: `docs/notes/llm-adapters-and-livekit.docx`                                           |
-| Where I am, the level plan, what's next         | `docs/progress.md`                                                                                        |
-| My machine setup (local paths, ports)           | `CLAUDE.local.md` (gitignored)                                                                            |
+| When looking for                                       | Look into                                                                                                 |
+| ------------------------------------------------------ | --------------------------------------------------------------------------------------------------------- |
+| The ClinicDesk voice pipeline this feeds into          | `HinaJadav/EchoBot`: `docs/lessons/lesson-04-stt-llm-tts.md`, `projects/lesson4-stt-llm-tts/providers.ts` |
+| Why OpenAI-compatible first, and the LLM layers        | `HinaJadav/EchoBot`: `docs/notes/llm-adapters-and-livekit.docx`                                           |
+| Where I am, the level plan, what's next                | `docs/progress.md`                                                                                        |
+| What each level does: input, output, which API and why | `docs/notes/reference-map.md`                                                                             |
+| My machine setup (local paths, ports)                  | `CLAUDE.local.md` (gitignored)                                                                            |
 
 ## Keeping this file useful
 
