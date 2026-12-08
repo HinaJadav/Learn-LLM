@@ -304,6 +304,92 @@ the model nothing.
 
 ---
 
+## Level 5 — providers
+
+**Purpose:** run the _same code_ against different providers and measure what actually
+matters for a voice bot. No new protocol here — this level is about proving the
+abstraction holds, and about numbers.
+
+**In:** `npm run level5 mock` (the label is just the row name; the provider comes from `.env`)
+**Out:** a markdown row, ready to paste into docs:
+
+```
+| provider | model      | first piece | total  | tokens | tool calls | note |
+| -------- | ---------- | ----------- | ------ | ------ | ---------- | ---- |
+| mock     | mock-model | 221ms       | 1154ms | 44     | yes        | stop |
+
+waiting before the first word: 19% of the total
+```
+
+**Files:** `src/level5/measure.ts`, `run.ts`
+
+### What it measures, and why those three things
+
+| Measurement     | How                                          | Why it decides the provider                                                    |
+| --------------- | -------------------------------------------- | ------------------------------------------------------------------------------ |
+| **first piece** | `Date.now()` at the first `onPiece` callback | How long the caller hears silence. The number that makes or breaks a voice bot |
+| **total**       | `Date.now()` when the stream ends            | Cost of the whole turn; matters less than the first piece                      |
+| **tool calls**  | send `tools`, check `readToolCalls().length` | Many providers claim OpenAI compatibility and quietly ignore `tools`           |
+
+`waitShare` turns the first two into one honest number: the share of the wait spent
+staring at nothing. 19% on the mock; on a real model it is usually much higher.
+
+| Function / API          | From     | What it does                       | Why this one                                                         |
+| ----------------------- | -------- | ---------------------------------- | -------------------------------------------------------------------- |
+| `Date.now()`            | built-in | Milliseconds since the epoch       | Enough precision for network timing; `performance.now()` is overkill |
+| `new URL(str).hostname` | built-in | Pulls the host out of the base URL | Gives the row a sensible default label from `.env`                   |
+| `streamChat(...)`       | level 3  | Reused unchanged                   | The point of the level: no provider-specific code                    |
+| `readToolCalls(...)`    | level 4  | Reused unchanged                   | Same                                                                 |
+
+### The real lesson: where provider differences are allowed to live
+
+`CLAUDE.md` says one format inside the code, provider details only in `.env` or an adapter.
+Switching provider must be **three lines in `.env`** and nothing else:
+
+```
+LLM_BASE_URL=...
+LLM_API_KEY=...
+LLM_MODEL=...
+```
+
+If a provider ever forces an `if (provider === "gemini")` into `client.ts`, the abstraction
+has leaked and that belongs in an adapter instead — which is exactly what level 6 builds.
+
+### What differs between providers (from their docs — not yet run here)
+
+| Provider | Base URL for `.env`                                       | Notes                                                                                                                                                          |
+| -------- | --------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Gemini   | `https://generativelanguage.googleapis.com/v1beta/openai` | OpenAI-compatible Chat Completions; `Authorization: Bearer <key>`. Gemini-only features go through `extra_body`                                                |
+| Sarvam   | `https://api.sarvam.ai/v1` or `/v2`                       | Two routes: `/v1` for their flagship models, `/v2` for open-weight ones. Native header is `api-subscription-key`, and `Authorization: Bearer` is also accepted |
+
+**Model names change often.** Check the provider's current model list before putting one
+in `LLM_MODEL` — a stale name fails as a 404 or a "model not found" error, not as
+anything obviously about the name.
+
+### Things to expect when a real key goes in
+
+- **Usage may be missing while streaming.** Our mock always sends a usage chunk. Real
+  providers often omit it unless asked (OpenAI wants `stream_options: {include_usage: true}`).
+  `readAnswer` and `sse.ts` already default usage to `0` rather than throwing, so a missing
+  usage shows as `0` tokens — not a crash, but don't read it as "free".
+- **Tool calls may stream too.** In a streamed reply, `arguments` arrives in fragments
+  across chunks: join every piece first, then `JSON.parse` — trap #1 in `CLAUDE.md`.
+  Our level 4 is non-streamed, so this isn't handled yet.
+- **A wrong key is a 401, not a network error.** That path already prints the provider's
+  own body: `LLM call failed: 401 ...`.
+
+### Not verified
+
+Everything in this section above the provider table was produced by running the code
+against the mock. The two provider rows come from their published docs; no Gemini or
+Sarvam key has been used in this repo yet, so real latency, real tool-call behaviour and
+Gujarati/Hindi quality are all still unmeasured.
+
+Sources: [Gemini OpenAI compatibility](https://ai.google.dev/gemini-api/docs/openai),
+[Sarvam chat completions](https://docs.sarvam.ai/api/token-factory/chat-completions)
+
+---
+
 ## The whole stack in one table
 
 | Level | Added to the request | New thing in the reply             | New risk                         |
@@ -312,6 +398,7 @@ the model nothing.
 | 2     | the whole history    | —                                  | cost and context grow every turn |
 | 3     | `stream: true`       | `delta`, `[DONE]`, empty `choices` | split lines, split characters    |
 | 4     | `tools`              | `tool_calls`, `content: null`      | `arguments` is a string          |
+| 5     | nothing new          | nothing new                        | the abstraction leaking          |
 
 ## Commands
 
