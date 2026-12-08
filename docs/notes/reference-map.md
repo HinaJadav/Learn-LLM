@@ -390,6 +390,65 @@ Sources: [Gemini OpenAI compatibility](https://ai.google.dev/gemini-api/docs/ope
 
 ---
 
+## Level 6 — the bridge
+
+**Purpose:** hide levels 1 to 5 behind one small interface, so EchoBot imports a
+single thing and never sees HTTP, SSE or provider names.
+
+**In:** `npm run level6 "what are your timings?"`
+**Out:**
+
+```
+you:   what are your timings?
+
+tool:  getClinicInfo({"field":"timings"}) -> Mon-Sat 9am to 6pm, closed Sunday
+bot:   (would send this back as a tool message)
+
+streamed:
+You said: "what are your timings?" (I received 1 message(s))
+
+tokens: 41
+```
+
+**Files:** `src/llm/index.ts` (the interface), `src/level6/run.ts` (how a caller uses it)
+
+### The whole public surface
+
+```ts
+const llm = createLlm(); // config comes from .env
+
+await llm.chat(messages, { tools }); // → { content, finishReason, usage, toolCalls }
+await llm.stream(messages, onPiece); // → same shape; onPiece fires per fragment
+llm.explainError(error); // → one readable line
+llm.config; // → what .env resolved to
+```
+
+Four things. No `fetch`, no `choices[0]`, no `data:` lines, no provider names.
+
+| Decision                                       | Why                                                                                                                                           |
+| ---------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `chat` returns `toolCalls` instead of throwing | A tool request has `content: null`, which `readAnswer` rejects. Callers check `toolCalls.length` — a normal branch should not be an exception |
+| `createLlm(config, fetchFn)` takes both        | The same injection seam as the rest of the repo: the facade's tests cover chat, streaming, tools and errors with no server and no `.env`      |
+| `explainError` is part of the interface        | EchoBot should not have to know what `error.cause.code` means                                                                                 |
+| Nothing provider-specific inside               | Switching provider stays three lines of `.env`. The day a provider needs an `if`, it belongs in an adapter, not here                          |
+
+### Why a facade at all
+
+Without it, EchoBot would import `sendChat`, `readAnswer`, `streamChat`, `readToolCalls`
+and `describeError` separately — five imports that all have to be updated together when
+anything changes. One `createLlm` means the voice pipeline has a single, stable seam.
+
+### Still missing
+
+- **Tool calls while streaming.** `arguments` arrive in fragments across chunks: join
+  every piece, then `JSON.parse` — trap #1 in `CLAUDE.md`. Level 4 is non-streamed, so
+  this is unhandled.
+- **The tool loop inside `chat`.** Level 4's `run.ts` does the full round-trip loop; the
+  facade exposes one round and leaves the loop to the caller.
+- **No retry or timeout anywhere.** A real provider will hang eventually.
+
+---
+
 ## The whole stack in one table
 
 | Level | Added to the request | New thing in the reply             | New risk                         |
@@ -399,6 +458,7 @@ Sources: [Gemini OpenAI compatibility](https://ai.google.dev/gemini-api/docs/ope
 | 3     | `stream: true`       | `delta`, `[DONE]`, empty `choices` | split lines, split characters    |
 | 4     | `tools`              | `tool_calls`, `content: null`      | `arguments` is a string          |
 | 5     | nothing new          | nothing new                        | the abstraction leaking          |
+| 6     | nothing new          | nothing new                        | one seam for everything above    |
 
 ## Commands
 
@@ -409,5 +469,6 @@ npm run level2    # chat loop
 npm run level3    # streaming, with timestamps
 npm run level4    # tool calling
 npm run level5    # measure a provider
+npm run level6    # the facade EchoBot will import
 npm run check     # typecheck + lint + format + tests
 ```

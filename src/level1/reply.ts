@@ -26,6 +26,20 @@ function toCount(value: unknown): number {
 }
 
 /**
+ * Token counts, or zeros. Works on any reply, including one that only
+ * asks for a tool and so has no content to read.
+ */
+export function readUsage(data: unknown): ChatAnswer["usage"] {
+  const body = typeof data === "object" && data !== null ? (data as RawReply) : {};
+
+  return {
+    promptTokens: toCount(body.usage?.prompt_tokens),
+    completionTokens: toCount(body.usage?.completion_tokens),
+    totalTokens: toCount(body.usage?.total_tokens),
+  };
+}
+
+/**
  * Pulls the answer out of a /chat/completions reply.
  * Checks every hop, because a missing field here turns into
  * "cannot read properties of undefined" far away from the cause.
@@ -52,13 +66,5 @@ export function readAnswer(data: unknown): ChatAnswer {
 
   const finishReason = typeof first.finish_reason === "string" ? first.finish_reason : "unknown";
 
-  return {
-    content,
-    finishReason,
-    usage: {
-      promptTokens: toCount(body.usage?.prompt_tokens),
-      completionTokens: toCount(body.usage?.completion_tokens),
-      totalTokens: toCount(body.usage?.total_tokens),
-    },
-  };
+  return { content, finishReason, usage: readUsage(data) };
 }

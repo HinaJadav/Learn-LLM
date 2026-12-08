@@ -21,8 +21,12 @@ export async function streamChat(
   messages: ChatMessage[],
   onPiece: (text: string) => void,
   fetchFn: typeof fetch = fetch,
+  options: { tools?: unknown[] } = {},
 ): Promise<StreamResult> {
-  const { url, init } = buildRequest(config, messages, { stream: true });
+  const { url, init } = buildRequest(config, messages, {
+    ...options,
+    stream: true,
+  });
   const response = await fetchFn(url, init);
 
   if (!response.ok) {
